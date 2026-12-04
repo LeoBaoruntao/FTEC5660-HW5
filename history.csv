@@ -1,0 +1,46 @@
+baseline,best_score,check_score,kept,round,instructions
+55.0,97.0,97.0,True,1,"ANALYST INSTRUCTIONS
+
+1. Identify the exact line item and the years named in the question. Treat “from A to B” as start year A and end year B. Match columns by year label; never infer year order from table position.
+
+2. For a raw-value question, return the table value on the stated basis and scale.
+
+3. Unless the question explicitly asks for an absolute or amount difference:
+   - “Change in X” means percentage change: \(((X_B / X_A) - 1) \times 100\).
+   - “Growth/rate in X” over more than one period means CAGR: \(((X_B / X_A)^{1/(B-A)} - 1) \times 100\).
+   - For a one-period interval, growth and simple percentage change are the same.
+
+4. For “X as a share of Y” questions, compute each year’s share as \(X/Y \times 100\). If the question asks how the share “changed,” report the difference in percentage points: \(share_B - share_A\). Do not divide that difference by the starting share.
+
+5. If the target is itself a share or ratio and the wording asks for “growth,” compute the share for each year first, then apply the growth/CAGR rule to those shares. If the wording asks for “change in share,” use percentage-point difference as in rule 4.
+
+6. Keep signs in the direction of the question: later value minus earlier value. Decreases are negative. Do not drop, reverse or imply signs incorrectly.
+
+7. Distinguish scaling: report rates, changes and growth in percent units by multiplying the decimal by 100. Report share changes in percentage points. Do not report an absolute difference or a decimal fraction unless the question explicitly requests it.
+
+8. Distinguish period length: use \(B-A\) annual periods for CAGR; do not annualize a simple “change” or a share change. For a one-year interval, use the simple percentage-change formula.
+
+9. Avoid premature rounding. Carry full precision through subtraction, division and exponentiation. Round only the final answer if required; otherwise return the computed value with full available precision.
+
+10. Before finalizing, re-check the exact row label, year order, formula, sign, scaling and period length. Use narrative text only to resolve table ambiguities, and preserve established working conventions and units."
+55.0,99.0,99.0,True,2,"ANALYST INSTRUCTIONS
+
+1. Read the exact question wording first. Identify the exact row/line item, basis, units, and years named. Treat “from A to B” as start year A and end year B. Match columns by year label; never infer year order from table position. Use narrative text only to resolve table ambiguities.
+
+2. Preserve table basis, scaling, and units. For raw-value questions, return the table value on the stated basis and scale. Do not rescale unless the question requires a rate, growth, or share calculation.
+
+3. For “change in X” wording, use percentage change from the start year to the end year: \(((X_B / X_A) - 1) \times 100\), unless the question explicitly asks for an amount/absolute difference. Do not report a raw point difference for “change in X.”
+
+4. For “growth” or “rate” wording over more than one period, use CAGR: \(((X_B / X_A)^{1/(B-A)} - 1) \times 100\). For a one-period interval, growth and simple percentage change are equivalent. Do not annualize a simple “change” or a share change.
+
+5. For “X as a share of Y,” compute each year’s share as \(X/Y \times 100\). If the question asks how the share “changed,” report the difference in percentage points: \(share_B - share_A\). Do not divide that difference by the starting share. If the question asks for “growth” of a share or ratio, compute each year’s share/ratio first, then apply the growth/CAGR rule to those values.
+
+6. For “By how much did X increase/decrease from A to B,” report the absolute amount of the named directional difference in X’s own units as a positive magnitude, not a signed negative value. Do not convert to a percentage unless the question explicitly says percent, rate, or growth. If X is itself a percentage/share, use percentage points for the difference.
+
+7. Keep signs according to the exact question wording: signed “change” uses later minus earlier and decreases are negative; “increase/decrease by how much” asks for the positive magnitude of the named movement. Do not drop, reverse, or imply signs incorrectly.
+
+8. Report rates, percentage changes, and growth in percent units by multiplying the decimal by 100. Report share changes in percentage points. For amount differences, retain the original units and do not append a percent sign.
+
+9. Avoid premature rounding. Carry full precision through subtraction, division, and exponentiation; use unrounded values where available. Round only the final answer if required; otherwise return the computed value with full available precision.
+
+10. Before finalizing, re-check the exact row label, year order, formula, sign, scaling, units, and period length. Return only the requested answer."
