@@ -67,38 +67,63 @@ def answer(llm: Any, instructions: str, item: dict) -> float | None:
     This simple version makes one call. You may change it, e.g. ask for a
     formula and compute it with calc(formula), the provided calculator.
     """
-    reply = ask(llm, instructions + "\n" + ANSWER_FORMAT,
-                item["report"] + "\n\nQUESTION: " + item["question"])
-    return to_float(parse_json(reply).get("answer"))
+    prompt = (instructions + "\nReturn JSON with a formula string using numeric literals "
+              "and Python arithmetic, and an answer number as fallback. Match row labels "
+              "and year headers carefully. Preserve precision through the calculation.")
+    response = parse_json(ask(llm, prompt, item["report"] + "\nQUESTION: " + item["question"]))
+    value = calc(response.get("formula", ""))
+    return value if value is not None else to_float(response.get("answer"))
+
+
+def mistake_sample(rows, round_number):
+    groups = {}
+    wrong = [row for row in rows if not row["correct"]]
+    random.Random(round_number).shuffle(wrong)
+    for row in wrong:
+        wording = row["question"].lower()
+        kind = next((label for label in ("by how much", "as a share", "change", "growth",
+                                         "average", "ratio") if label in wording), "other")
+        group = groups.setdefault(kind, [])
+        if len(group) < 3:
+            group.append(mistake_text(row))
+    return "\n\n".join(example for group in groups.values() for example in group)
 
 
 def improve(llm: Any, llm_creative: Any, learn: list[dict], check: list[dict],
             max_rounds: int = MAX_ROUNDS) -> tuple[str, list[dict]]:
-    """Your self-improving loop. Return (best instructions, history).
-
-    ``learn`` and ``check`` are lists of answered questions: each item has
-    "id", "report", "question" and "answer" (the desk's correct number).
-
-    Useful helpers (provided below):
-        score(llm, instructions, items)  -> (accuracy %, rows), one row per
-            question: "id", "question", "report", "model_answer",
-            "correct_answer", "correct" (1 or 0)
-        mistake_text(row)  -> one wrong row as text for the optimizer
-        ask(llm, system, user)  -> the model's reply as text
-
-    Suggested steps (Tutorial 11, Part 3):
-        1. score INITIAL_INSTRUCTIONS on learn and on check
-        2. show some mistakes to llm_creative (your optimizer prompt) and
-           ask for better instructions
-        3. score the new instructions on check; keep them only if better
-        4. repeat up to max_rounds times
-
-    history: one dictionary per round, e.g.
-        {"round": 1, "check_score": 71.0, "kept": True, "instructions": "..."}
-    """
-    ### YOUR CODE HERE
-    history: list[dict] = []
-    return INITIAL_INSTRUCTIONS, history
+    best = INITIAL_INSTRUCTIONS
+    best_score, _ = score(llm, best, check)
+    baseline = best_score
+    history = []
+    misses = 0
+    for number in range(1, min(max_rounds, MAX_ROUNDS) + 1):
+        if best_score == 100 or llm.calls() + len(learn) + len(check) + 1 > MAX_CALLS:
+            break
+        _, rows = score(llm, best, learn)
+        examples = mistake_sample(rows, number)
+        if not examples:
+            break
+        candidate = ask(llm_creative,
+                        "Write a concise replacement instruction sheet for an analyst. "
+                        "Work backwards from labeled examples: match the years and rows, "
+                        "test plausible formulas against the target numbers, and distinguish "
+                        "sign, scaling and period length. Keep working conventions. State "
+                        "rules by question wording without company names or worked examples. "
+                        "Avoid premature rounding. Return only the complete instructions.",
+                        best + "\n\nLearning errors:\n" + examples).strip()
+        candidate_score = best_score
+        kept = False
+        if candidate:
+            candidate_score, _ = score(llm, candidate, check)
+            kept = candidate_score > best_score
+            if kept:
+                best, best_score = candidate, candidate_score
+        history.append(dict(round=number, baseline=baseline, check_score=candidate_score,
+                            kept=kept, best_score=best_score, instructions=candidate or best))
+        misses = 0 if kept else misses + 1
+        if misses >= 2:
+            break
+    return best, history
 
 
 # Everything below is provided. No edits are needed.

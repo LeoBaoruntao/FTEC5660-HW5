@@ -108,4 +108,30 @@ questions and the desks' answers were written for this course.
 
 ## Homework 5 solution
 
-(Write your report here: see the handout.)
+### How the analyst learns
+
+```mermaid
+flowchart TD
+    A[Starting instructions] --> B[Score on check to set the baseline]
+    B --> C[Analyst answers learn questions]
+    C --> D[Group errors by wording and sample up to three per group]
+    D --> E[Creative model proposes a complete instruction sheet]
+    E --> F[Analyst tries the proposal on check]
+    F --> G{Higher accuracy?}
+    G -->|Yes| H[Keep proposal]
+    G -->|No| I[Keep previous best]
+    H --> J{Stop?}
+    I --> J
+    J -->|Continue| C
+    J -->|Finish| K[Use best instructions on unseen test questions]
+```
+
+The analyst makes one call per question. It asks for an arithmetic expression and a numeric answer, evaluates the expression with the supplied calculator, and uses the numeric answer if the expression cannot be evaluated. After scoring the starting instructions on the check set, the loop groups learning errors by question wording and shuffles them with a round-specific seed. The optimizer sees up to three examples per group, including the report, prediction and target. Its job is to infer the calculation that would explain the targets and preserve rules that already work. A rewrite must beat the best check accuracy to replace it. Two consecutive unsuccessful proposals end the search. It also stops at a perfect check score, when there are no learning errors, before a round would exceed the call budget, or after five rounds.
+
+## Reflection
+
+My first rule for working with an AI analyst is to agree on the question before asking for a number. If I ask a colleague how much sales changed, I might have dollars in mind while she is thinking in percentages. Both of us can do the arithmetic correctly and still walk away with different answers. When the distinction matters, I would like the analyst to show me its calculation in one line. I can usually spot a disagreement about units faster there than in a polished paragraph.
+
+I would also keep a few examples aside whenever I ask an agent to improve its work. A revised instruction can explain the mistake sitting in front of me and quietly spoil an answer that used to be right. Trying it on another set gives me a reason to accept a change. I would still read individual cases, especially when a decision turns on a single number. An average score cannot tell a colleague whether the figure in her presentation uses the right year.
+
+The part I want to keep doing myself is deciding what the answer will be used for. An agent can learn that a desk prefers a particular convention, but someone still has to decide whether that convention answers the client's question. Before passing a figure along, I would open the table and try to explain the denominator aloud. If I cannot do that, I have a concrete question to take back to the analyst.
