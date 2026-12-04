@@ -128,6 +128,28 @@ flowchart TD
 
 The analyst makes one call per question. It asks for an arithmetic expression and a numeric answer, evaluates the expression with the supplied calculator, and uses the numeric answer if the expression cannot be evaluated. After scoring the starting instructions on the check set, the loop groups learning errors by question wording and shuffles them with a round-specific seed. The optimizer sees up to three examples per group, including the report, prediction and target. Its job is to infer the calculation that would explain the targets and preserve rules that already work. A rewrite must beat the best check accuracy to replace it. Two consecutive unsuccessful proposals end the search. It also stops at a perfect check score, when there are no learning errors, before a round would exceed the call budget, or after five rounds.
 
+### Public desk results
+
+```mermaid
+xychart-beta
+    title "Public check accuracy"
+    x-axis ["Initial", "Round 1", "Round 2"]
+    y-axis "Correct (%)" 0 --> 100
+    bar [55, 97, 99]
+```
+
+The baseline answered 55 of 100 check questions correctly. The first rewrite reached 97 and the second reached 99, so both were kept. The next pass found no learning errors and produced no further candidate. The retained instructions answered **98 of 100 public test questions correctly**. Learning used 542 model calls. The complete run took 4.3 minutes. See the [round history](history.csv) and [test predictions](results.csv).
+
+### What the optimizer learned
+
+The [final instruction sheet](best_instructions.txt) distinguishes phrases that sound similar in conversation. For Harbour, "change in X" calls for a signed percentage relative to the starting value. "By how much did X decrease" asks for the size of the decline in the original units. The optimizer chose compound annual growth for multi-year growth and a percentage-point difference for changes in share. It also directed the analyst to carry full precision through the calculation. Ordinary averages and ratios received no dedicated formula.
+
+Rule 3 gives a complete percentage-change formula. Rule 7 describes signed change as "later minus earlier" without repeating the denominator. That works as a reminder about the sign but is incomplete as a calculation. Both missed test answers equal the raw difference. The pattern is consistent with that ambiguity, although the results record only the final numbers and cannot establish which rule the model followed.
+
+### One remaining mistake
+
+In T059, assumed exercise of stock options went from 0.3 million shares in 2018 to 0.6 million in 2019. The analyst returned 0.3, exactly the increase in millions of shares. Harbour expected 100 because the amount doubled: (0.6 - 0.3) / 0.3 x 100 = 100%. A calculator can evaluate either expression correctly. The mistake here is choosing which quantity to report.
+
 ## Reflection
 
 My first rule for working with an AI analyst is to agree on the question before asking for a number. If I ask a colleague how much sales changed, I might have dollars in mind while she is thinking in percentages. Both of us can do the arithmetic correctly and still walk away with different answers. When the distinction matters, I would like the analyst to show me its calculation in one line. I can usually spot a disagreement about units faster there than in a polished paragraph.
